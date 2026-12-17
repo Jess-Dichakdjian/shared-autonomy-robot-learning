@@ -1,10 +1,16 @@
 # Thesis implementation status
 
+> **17 December 2026** · See the [current simulation results and protocol](december-simulation.md) and [verified evidence](evidence/2026-12-17/). The implementation status below records the October milestone. Its plans and hardware constraints reflect that date.
+
+---
+
+## October 2026 archive
+
 **Last updated:** 30 October 2026
 **Canonical repository:** shared-autonomy-robot-learning
 **Active branch:** codex/ucl-pi05-evaluation
 
-## Current status
+## Status in October
 
 The next milestone is now complete: 20 real pretrained task-0 episodes, with
 20 successes and no failures (95% Wilson interval 83.89%–100%). Explicit saved

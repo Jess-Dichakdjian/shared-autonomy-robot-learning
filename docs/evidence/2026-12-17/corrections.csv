@@ -1,0 +1,5 @@
+trial,run,seed,request,U,auto_before,human,handback,auto_after,reward,steps,success,terminated,truncated,outcome
+1,M04_1101_rinvzth1,1101,100,0.8497235366152346,100,180,,0,0.0,280,False,False,True,step_limit
+2,M04_1101_uwh2xnc6,1101,100,0.8497235366152346,100,136,236,44,0.0,280,False,False,True,step_limit
+3,M04_1101_g2ilcjcq,1101,100,0.8497235366152346,100,114,214,63,1.0,277,True,True,False,success
+4,M04_1101_yvw0t0m1,1101,100,0.8497235366152346,100,112,212,68,0.0,280,False,False,True,step_limit

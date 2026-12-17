@@ -1,6 +1,12 @@
 # System architecture
 
-## Current evaluation path
+> **17 December 2026** · See the [current simulation results and protocol](december-simulation.md) and [verified evidence](evidence/2026-12-17/). The architecture below records the October milestone. Its plans and hardware constraints reflect that date.
+
+---
+
+## October 2026 archive
+
+## October evaluation path
 
 LIBERO Spatial task 0
   -> synchronized agent-view and wrist RGB cameras plus robot state

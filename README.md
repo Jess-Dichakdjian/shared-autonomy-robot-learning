@@ -1,377 +1,54 @@
 # Uncertainty-Aware Shared Autonomy for Robotic Manipulation
 
-**MSc Thesis Research — Politecnico di Milano | Visiting Research at University College London (UCL)**
+MSc in Robotics and Mechatronics Engineering, Politecnico di Milano · Visiting research at University College London
 
-> **Status:** Active research project — implementation in progress.
+**Can a robot recognise when it needs help early enough for a person to correct a manipulation error?** This thesis evaluates a pretrained vision-language-action policy (LeRobot π0.5) with a frozen Gaussian process (GP) monitor in LIBERO simulation.
 
-## Multi-episode evaluation and GP dataset - 30 October 2026
+On one pick-and-place task, the monitor flagged all four autonomous failures, but only **two warnings arrived before the first incorrect plate interaction**. In one live trial, a human corrected the grasp and π0.5 finished the placement within the original action budget.
 
-The fixed pretrained configuration completed 20 real LIBERO-Spatial task-0
-episodes: **20 successes, 0 failures**, with a 95% Wilson interval of
-83.89%–100%. Seeds and saved initial-state indices 0–19 were explicitly
-controlled. The export contains 161 correctly aligned chunk-start state/action
-pairs and 1,536 full trajectory steps. Raw evidence stays in persistent UCL
-storage outside Git. No GP fitting has begun.
+[Autonomous rollout · MP4](docs/evidence/2026-12-17/autonomous.mp4) · [Human-assisted recovery · MP4](docs/evidence/2026-12-17/teleoperation_complete.mp4) · [Protocol and results](docs/december-simulation.md) · [Evidence files](docs/evidence/2026-12-17/)
 
-See [results and shutdown status](docs/pi05_spatial20_results.md) and
-[evaluation, export and recovery protocol](docs/pi05_multi_episode_protocol.md).
+## How control changes hands
 
-## Real pretrained inference verified - 30 October 2026
+The instruction is *pick up the black bowl next to the ramekin and place it on the plate*. A second black bowl makes target selection consequential.
 
-The pinned pi0.5 checkpoint now performs real inference on LX00060258. The
-smallest working configuration renders with EGL on GPU 0, runs active inference
-on GPU 1, and retains unused vocabulary output heads in system RAM. Weights,
-mixed precision, checkpoint normalization and action processing are preserved.
+1. **Predict.** π0.5 uses the instruction, scene and wrist images, and robot state to predict a chunk of 50 actions.
+2. **Check uncertainty.** Before executing a new chunk, the GP scores the normalised robot state. A score above the frozen threshold can request assistance once per episode.
+3. **Intervene.** The simulator pauses with cached camera views. An operator can take control through the browser cockpit and correct the grasp.
+4. **Resume.** Handback clears the queued actions. π0.5 predicts again from the corrected state in the same episode. Human and autonomous actions share a 280-action limit.
 
-A full 50-action prediction passed a bitwise numerical-consistency gate. One
-complete LIBERO-Spatial task-0 episode succeeded in 78 steps, with verified
-trajectory, metrics and dual-camera video. Mean chunk prediction latency was
-0.292 s; sampled episode GPU 1 use peaked at 9,035 MiB. Seed 0 was used; the
-gate reset consumed saved initial state 0 and the episode used state 1.
+The research contribution is the integration and evaluation of monitoring, intervention and handback. The experiments use pretrained weights from [LeRobot](https://github.com/huggingface/lerobot) and the [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO) simulator.
 
-The suite reports 18 passed / 2 skipped, including placement and pixel/mask
-equivalence tests. This is one feasibility result, not a multi-seed benchmark.
-See [placement, tests, commands and evidence](docs/pi05_memory_placement.md).
+## Simulation results · 17 December 2026
 
-## Initial UCL workstation attempt - 30 October 2026
+| Question | Observed result |
+|---|---|
+| How robust was π0.5? | **11/15 successes** over 2,351 actions. Both controls succeeded. Moving the target −4 or −6 cm along world X produced timeouts at both seeds. |
+| Which episodes drew warnings? | Historical GP flagged **4/4 failures and 0/11 successes**. The pilot flagged all 15 at the same cutoff. |
+| Did warnings precede incorrect contact? | **2/4 failures**. Warnings came early at −4 cm and late at −6 cm. |
+| Could an operator recover the task? | **1/4 genuine interventions succeeded**. Trials 1, 2 and 4 reached the action limit. |
 
-The isolated CUDA environment on LX00060258 is configured and verified with
-NVIDIA EGL on an RTX 3080. The unit suite reports 13 passed / 2 skipped; both
-opt-in integrations passed separately, and a five-step mock rollout produced
-verified trajectory, metrics and camera video artifacts.
+![First GP warnings and gripper contact with the plate across four autonomous failures](docs/evidence/2026-12-17/timing.png)
 
-The pinned `lerobot/pi05_libero_finetuned_v044` checkpoint is now cached on
-the workstation and its file hashes are verified. Strict pretrained weight
-loading succeeded, but the first observation transfer exhausted the 10 GiB
-GPU before any action prediction. No real-policy rollout, success score or
-inference latency is established. CPU offloading or a GPU with more memory
-is the next deployment investigation. See
-[the workstation setup and failure evidence](docs/ucl_workstation_setup.md).
+**Trial 3** · GP pause after 100 actions → 114 human actions → handback at 214 → 63 autonomous actions → formal LIBERO success at 277, reward 1.0. The [recording](docs/evidence/2026-12-17/teleoperation_complete.mp4) holds the final observation for 2.5 extra seconds. The episode ended on successful placement without requiring a subsequent release.
 
-## Historical implementation update - 23 October 2026
+[All autonomous outcomes](docs/evidence/2026-12-17/steps.png) · [Matched GP scores](docs/evidence/2026-12-17/matched.png) · [Four trial records](docs/evidence/2026-12-17/corrections.csv)
 
-The canonical thesis repository now contains a tested LIBERO/LeRobot pi0.5
-evaluation foundation. The current evidence is a **mock-policy pipeline test**;
-it is not a real pretrained pi0.5 result.
+## Check the evidence and reproduce the setup
 
-- LIBERO Spatial task 0 runs under OSMesa with two 256x256 RGB cameras, an
-  eight-value processed robot state and a seven-value relative OSC action.
-- The evaluator resets policy state, handles action chunks, and records
-  predicted/executed actions, robot state, seeds, outcomes, metrics and video.
-- LeRobot 0.6.2's actual pi0.5 tokenizer and preprocessing/postprocessing were
-  exercised with mock inference; pretrained policy weights were not run.
-- A three-step mock rollout (seed 123) was recorded. It exercised the pipeline,
-  but did not complete the task (success 0.0, return 0.0). A copy of its video,
-  logs, metrics and configuration is in
-  experiments/libero_mock_policy_smoke_2026-10-17/.
-- The pinned 7.47 GB checkpoint is cached on the Lenovo outside Git. Its
-  weights were not loaded because available WSL RAM is insufficient.
-- The user reports an earlier successful real pi0.5 run on an HP OMEN RTX 2060.
-  That historical run is distinct from this new pipeline, and its original
-  video/results have not been recovered or independently verified.
+From the repository root, check the publication files and recompute the episode counts with Python 3 and GNU coreutils. No weights or simulator are needed for these checks.
 
-**Still planned:** real pretrained evaluation on a CUDA host, followed by
-uncertainty estimation, intervention and XR corrective-demonstration work.
-Those later components are not implemented.
-
-
-This repository documents my MSc thesis research on **uncertainty-aware shared autonomy for robotic manipulation**, combining **Vision-Language-Action models, diffusion policies, uncertainty estimation, and human corrective demonstrations**.
-
-The research is being conducted at **University College London (UCL)** as part of my MSc in **Robotics and Mechatronics Engineering at Politecnico di Milano**.
-
-### Current Research Stage
-
-At the current stage of the project:
-
-- literature review and research pipeline definition are complete
-- initial diffusion-policy setup and small-scale testing have been performed
-- Real pretrained pi0.5 inference and 20 successful LIBERO-Spatial task-0 episodes are verified; broader task evaluation remains pending
-- an earlier scripted-hover baseline used a UCL MuJoCo Franka benchmark; the current VLA evaluation foundation is separate and uses LIBERO
-- XR-based human corrective demonstrations and uncertainty-aware shared autonomy are planned for later stages
-
-Twenty pretrained task-0 episodes are available; broader learned-policy benchmarks
-and shared-autonomy results remain pending. Earlier hover and mock evidence are
-documented separately.
-
-## Research Problem
-
-Robot learning policies can perform complex manipulation tasks, but their predictions may become unreliable when the robot encounters unfamiliar states, ambiguous observations, or situations outside the data used to train the policy.
-
-This thesis investigates how a robot can identify such situations and request targeted human assistance rather than relying entirely on either autonomous control or continuous teleoperation.
-
-## Research Objective
-
-The objective is to develop and evaluate a shared-autonomy pipeline in which:
-
-1. a learned manipulation policy generates robot actions,
-2. uncertainty is estimated during task execution,
-3. high-uncertainty situations trigger human intervention,
-4. the operator provides corrective demonstrations through an XR interface,
-5. the collected corrections can be used to improve subsequent robot behaviour.
-
-The research focuses on robotic manipulation and efficient human correction. The current VLA evaluation foundation uses LIBERO's Franka Panda simulation; the earlier scripted hover pilot used a separate MuJoCo benchmark.
-
-
-## Planned System Pipeline
-
-The current thesis is organised around the following **conceptual shared-autonomy pipeline**:
-
-1. A **robot manipulation task** is defined in simulation  
-   - current focus: **square manipulation**
-   - **lift/can** tasks may be used as debugging baselines
-
-2. The system receives **live environmental observations**, including:
-   - simulated camera images
-   - robot joint states
-
-3. These observations feed **two parallel components**:
-
-   **Primary Action Engine**
-   - Diffusion Policy **or**
-   - Vision-Language-Action (VLA) model
-
-   **Secondary Estimator**
-   - Gaussian Process Regression
-   - used for uncertainty / variance tracking
-
-4. The **primary action engine** produces robot actions for the control loop.
-
-5. In parallel, the **secondary estimator** monitors whether the current state is associated with **high uncertainty** or possible **out-of-distribution (OOD)** behaviour.
-
-6. A decision is then made:
-   - if uncertainty is low, the system continues autonomous execution
-   - if uncertainty is high, autonomy is paused and human intervention is requested
-
-7. When intervention is needed, the operator provides a **corrective demonstration** through a **Unity XR interface**.
-
-8. The corrective trajectory is collected and intended to support two stages of improvement:
-   - **Stage 1:** real-time or near-real-time update of the uncertainty estimator
-   - **Stage 2:** offline policy improvement / fine-tuning using corrective human demonstrations
-
-### Pipeline Summary
-
-**Task**  
-Robot manipulation in simulation
-
-**Observations**  
-Camera images + robot joint states
-
-**Parallel modules**  
-- learned policy (Diffusion Policy / VLA)
-- uncertainty estimator (Gaussian Process Regression)
-
-**Decision logic**  
-- low uncertainty → continue autonomy  
-- high uncertainty / OOD → pause autonomy and request correction
-
-**Human-in-the-loop correction**  
-Unity XR interface for corrective demonstrations
-
-**Learning from correction**  
-- update uncertainty estimation
-- improve future policy performance offline
-
-## Current Implementation Status
-
-| Component | Status | Current State |
-|---|---|---|
-| Literature review & system design | ✅ Completed | Research direction, system architecture and planned experimental pipeline defined |
-| Diffusion Policy | 🟡 Initial testing | Existing implementation downloaded, configured and used for small-scale testing |
-| VLA model | Real pretrained inference verified | Pinned checkpoint performs real predictions on UCL with unused output heads in RAM and active inference on GPU 1 |
-| LIBERO simulation | Integration tested | LIBERO Spatial task 0 resets, renders both cameras and accepts seven-value relative OSC actions under OSMesa |
-| Earlier MuJoCo hover baseline | Historical pilot | Separate scripted hover experiment; not a VLA or shared-autonomy result |
-| Manipulation task | 🟡 In development | Square manipulation is the main target task; simpler tasks may be used for debugging |
-| Gaussian Process uncertainty estimation | ⚪ Planned | Intended to provide uncertainty / variance estimates during policy execution |
-| Uncertainty-triggered intervention | ⚪ Planned | Decision logic for requesting human correction has not yet been implemented |
-| Unity / XR interface | ⚪ Planned | Will adapt XR teleoperation work developed during a previous robotics project |
-| Human corrective demonstrations | ⚪ Planned | Corrective trajectory collection will be integrated later in the project |
-| Online uncertainty-model update | ⚪ Planned | Intended to incorporate information from human corrective demonstrations |
-| Offline policy improvement | ⚪ Planned | Corrective demonstrations are intended for later policy fine-tuning / improvement |
-| Integrated shared-autonomy pipeline | ⚪ Planned | Full end-to-end system has not yet been implemented |
-| Evaluation pipeline | Twenty-episode evaluation verified | 20/20 successful task-0 episodes with explicit seeds/states, 161 chunk-start GP pairs, trajectories, metrics, latency, memory and video |
-| Real pretrained pi0.5 evaluation | Feasibility established on UCL | EGL on GPU 0, active inference on GPU 1, unused output heads retained in CPU RAM; checkpoint math and normalization preserved |
-
-**Status key:**  
-✅ Completed · 🟡 In progress / partially implemented · ⚪ Planned
-
-
-
-## Project Scope and Contribution
-
-This thesis is maintained in the canonical shared-autonomy-robot-learning repository. It does not build on the separate VLA_Benchmark repository, **`VLA_Benchmark`**, which provides baseline infrastructure for robot-learning experiments.
-
-### Reference projects and evaluation setup
-
-The original ~/projects/ego2robot checkout is preserved unchanged and serves
-only as a reference for reusable simulation, demonstration, evaluation and
-geometric-control ideas. This repository is the canonical thesis codebase.
-
-The current VLA baseline is a separate LIBERO + LeRobot pi0.5 integration.
-VLA_Benchmark is not the implementation base for this thesis pipeline.
-Earlier MuJoCo hover-pilot code and infrastructure are kept as prior work and
-are not presented as part of the new LIBERO policy evaluation. Third-party and
-reference components are attributed rather than claimed as original work.
-
-### My Thesis Work
-
-My work focuses on extending the LIBERO/LeRobot evaluation foundation toward an **uncertainty-aware shared-autonomy system**.
-
-My current and planned contributions include:
-
-- evaluating and integrating learned manipulation policies
-- investigating Diffusion Policy and VLA approaches for action generation
-- developing an uncertainty-estimation component based on Gaussian Process Regression
-- designing logic for detecting high-uncertainty / out-of-distribution situations
-- integrating an XR-based interface for human corrective demonstrations
-- collecting corrective trajectories during human intervention
-- investigating how corrective demonstrations can update the uncertainty model
-- investigating offline policy improvement using collected corrections
-- designing and evaluating the complete shared-autonomy pipeline
-
-The distinction between **existing UCL infrastructure**, **third-party research code**, and **my own implementation** will be maintained throughout this repository.
-
-
-
-
-## Technology Stack
-
-### Currently Used
-
-- **Python** — model experimentation and robotics research workflow
-- **MuJoCo** — manipulation simulation
-- **Franka Emika Panda** — target manipulator
-- **Diffusion Policy** — initial policy experimentation
-- **Vision-Language-Action Models** — current research and integration focus
-- **Linux** — development environment
-- **Git / GitHub** — version control and research workflow
-
-### Planned Components
-
-- **Gaussian Process Regression** — uncertainty estimation
-- **Unity** — operator-side XR environment
-- **XR / Meta Quest** — human corrective demonstrations
-- **Human-in-the-loop learning** — intervention and corrective trajectory collection
-
-> Technologies listed as planned are part of the thesis methodology but have not yet been fully implemented.
-
----
-
-## Experimental Task
-
-The primary manipulation task planned for the thesis is the **Square task**.
-
-Simpler manipulation tasks such as **Lift** or **Can** may be used as debugging and validation baselines before evaluating the complete system on the target task.
-
-The experimental setup is intended to evaluate both:
-
-- autonomous manipulation performance
-- the behaviour of the uncertainty-aware intervention mechanism
-
----
-
-## Research Questions
-
-The thesis investigates questions including:
-
-1. Can uncertainty estimation identify situations in which a learned manipulation policy is likely to behave unreliably?
-2. Can human intervention be requested selectively rather than requiring continuous teleoperation?
-3. Can corrective demonstrations improve the system's understanding of uncertain states?
-4. Can collected corrections subsequently improve manipulation-policy performance?
-5. How do different action-generation approaches, such as Diffusion Policies and VLA models, behave within the shared-autonomy framework?
-
-These questions define the current research direction and may be refined as implementation and experimentation progress.
-
----
-
-## Evaluation Plan
-
-The final evaluation methodology is still under development.
-
-Planned evaluation areas include:
-
-### Manipulation Performance
-
-Potential measures include:
-
-- task success rate
-- task completion behaviour
-- policy failures
-- intervention frequency
-
-### Uncertainty Estimation
-
-The uncertainty estimator will be investigated in terms of its ability to distinguish between:
-
-- familiar states
-- uncertain states
-- potentially out-of-distribution observations or behaviours
-
-### Human Intervention
-
-Corrective demonstrations will be evaluated based on factors such as:
-
-- when intervention is triggered
-- whether the correction allows task recovery
-- the amount of human intervention required
-
-### Learning from Corrections
-
-Later experiments are intended to investigate whether collected human corrections can improve:
-
-- uncertainty estimation
-- future autonomous behaviour
-- policy performance after offline updating or fine-tuning
-
-> Exact metrics and experimental protocols will be added once the implementation and evaluation methodology are finalised.
-
----
-
-## Repository Structure
-
-This repository is being developed alongside the thesis and will expand as implementation progresses.
-
-The intended structure is:
-
-```text
-shared-autonomy-robot-learning/
-│
-├── README.md
-│
-├── docs/
-│   ├── architecture.md
-│   ├── methodology.md
-│   └── experiments.md
-│
-├── src/
-│   ├── policies/
-│   ├── uncertainty/
-│   ├── shared_autonomy/
-│   └── xr_interface/
-│
-├── scripts/
-│
-├── configs/
-│
-├── results/
-│   ├── figures/
-│   └── tables/
-│
-└── media/
-    ├── diagrams/
-    ├── screenshots/
-    └── demos/
+```bash
+(cd docs/evidence/2026-12-17 && sha256sum -c SHA256SUMS)
+python3 docs/evidence/2026-12-17/verify.py
 ```
 
-## Acknowledgements
+The [reproduction guide](docs/december-simulation.md#reproduction) identifies dependencies, checkpoint hashes and commands. The repository includes the [policy adapter](thesis_vla/pi05.py), [LIBERO evaluator](scripts/evaluate_libero_pi05.py) and [GP inference interface](thesis_vla/gp/inference.py). The December perturbation runner, frozen GP files and live cockpit remain in the research workspace. A fresh clone supports evidence checks and a baseline evaluation with external assets. Full live replication requires those additional components.
 
-This thesis is being conducted at **University College London (UCL)** as visiting research for the MSc in **Robotics and Mechatronics Engineering at Politecnico di Milano**.
+Earlier milestones include a separate [20-episode task-0 evaluation](docs/pi05_spatial20_results.md), [offline GP baseline](docs/gp_baseline.md) and [simulation smoke test](experiments/libero_mock_policy_smoke_2026-10-17/README.md). These are excluded from the December task-1 totals.
 
-The current VLA evaluation uses LIBERO and LeRobot in this repository. VLA_Benchmark is a separate reference project and is not the implementation base.
+## Limits and next steps
 
-Existing UCL and third-party components are not claimed as my original work. My contributions and modifications will be identified explicitly as the project develops.
+This is a small development study on one task and one saved initial state. The two seeds share that state. Trials 2–4 gave the operator privileged simulator diagnostics. The observed recovery demonstrates feasibility, with repeatability, causal benefit and generalisation still open.
 
-## Project Status
-
-🚧 **Active MSc thesis research — 2026/2027**
-
-Implementation, experiments and results will be added progressively as the thesis develops.
+Next steps are repeat interventions under fixed conditions, evaluation on distinct initial states and a held-out assessment. Physical robot validation remains planned. Before supervised hardware trials, validate camera and action-frame calibration, latency, workspace limits, emergency stopping and handback behaviour.

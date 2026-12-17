@@ -1,5 +1,11 @@
 # Thesis evidence index
 
+> **17 December 2026** · See the [current simulation results and protocol](december-simulation.md) and [verified evidence](evidence/2026-12-17/). The evidence index below records the October milestone. Its plans and hardware constraints reflect that date.
+
+---
+
+## October 2026 archive
+
 **Updated:** 30 October 2026
 **Canonical repository:** shared-autonomy-robot-learning
 **Active branch at capture:** feat/pi05-libero-foundation

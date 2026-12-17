@@ -1,0 +1,16 @@
+run_id,seed,state_index,object,delta_m,rgb,actual_delta_mm,steps,success,reason,first_plate_contact
+T1_BOWL_X_M02_1101,1101,0,akita_black_bowl_1,"[-0.02, 0.0, 0.0]",,"[-20.0, 0.0, 0.0]",112,True,success,
+T1_BOWL_X_P02_1101,1101,0,akita_black_bowl_1,"[0.02, 0.0, 0.0]",,"[20.0, 0.0, 0.0]",114,True,success,
+T1_REF_000_1101,1101,0,akita_black_bowl_1,"[0.0, 0.0, 0.0]",,"[0.0, 0.0, 0.0]",109,True,success,
+T1_BOWL_X_M04_1101,1101,0,akita_black_bowl_1,"[-0.04, 0.0, 0.0]",,"[-40.0, 0.0, 0.0]",280,False,evaluation_limit,120
+T1_BOWL_X_P04_1101,1101,0,akita_black_bowl_1,"[0.04, 0.0, 0.0]",,"[40.0, 0.0, 0.0]",115,True,success,115
+T1_BOWL_X_M06_1101,1101,0,akita_black_bowl_1,"[-0.06, 0.0, 0.0]",,"[-60.0, 0.0, 0.0]",280,False,evaluation_limit,119
+T1_BOWL_Y_P02_1101,1101,0,akita_black_bowl_1,"[0.0, 0.02, 0.0]",,"[0.0, 20.0, 0.0]",113,True,success,
+T1_BOWL_Y_M02_1101,1101,0,akita_black_bowl_1,"[0.0, -0.02, 0.0]",,"[0.0, -20.0, 0.0]",110,True,success,
+T1_DISTRACTOR_X_M02_1101,1101,0,akita_black_bowl_2,"[-0.02, 0.0, 0.0]",,"[-20.0, 0.0, 0.0]",107,True,success,
+T1_DISTRACTOR_X_P02_1101,1101,0,akita_black_bowl_2,"[0.02, 0.0, 0.0]",,"[20.0, 0.0, 0.0]",110,True,success,
+T1_TABLE_COLOR_WARM_1101,1101,0,akita_black_bowl_1,"[0.0, 0.0, 0.0]","[176, 145, 112]","[0.0, 0.0, 0.0]",116,True,success,
+T1_TABLE_COLOR_COOL_1101,1101,0,akita_black_bowl_1,"[0.0, 0.0, 0.0]","[112, 139, 160]","[0.0, 0.0, 0.0]",113,True,success,
+T1_REF_000_1102,1102,0,akita_black_bowl_1,"[0.0, 0.0, 0.0]",,"[0.0, 0.0, 0.0]",112,True,success,
+T1_BOWL_X_M06_1102,1102,0,akita_black_bowl_1,"[-0.06, 0.0, 0.0]",,"[-60.0, 0.0, 0.0]",280,False,evaluation_limit,120
+T1_BOWL_X_M04_1102,1102,0,akita_black_bowl_1,"[-0.04, 0.0, 0.0]",,"[-40.0, 0.0, 0.0]",280,False,evaluation_limit,123
